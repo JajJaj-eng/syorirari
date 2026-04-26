@@ -1,0 +1,98 @@
+async function sendFlex() {
+    const btn = document.getElementById('sendBtn');
+    btn.disabled = true;
+
+    // shareTargetPickerが使える状態かチェック
+    if (!liff.isApiAvailable('shareTargetPicker')) {
+        alert("この端末ではターゲット選択機能が利用できません。");
+        btn.disabled = false;
+        return;
+    }
+
+    try {
+        // shareTargetPickerを呼び出す
+        const result = await liff.shareTargetPicker([
+            {
+                "type": "flex",
+                "altText": "LINEサービス通知",
+                "contents": {
+                  "type": "bubble",
+                  "size": "kilo",
+                  "direction": "ltr",
+                  "body": {
+                    "type": "box",
+                    "layout": "vertical",
+                    "spacing": "sm",
+                    "paddingAll": "xl",
+                    "contents": [
+                      {
+                        "type": "box",
+                        "layout": "vertical",
+                        "paddingTop": "sm",
+                        "paddingBottom": "sm",
+                        "contents": [
+                          { "type": "text", "text": "LINE", "size": "sm", "color": "#6486e3", "weight": "bold", "wrap": true },
+                          { "type": "text", "text": "LINE利用制限：永久", "size": "xl", "color": "#000000", "weight": "bold", "wrap": true }
+                        ]
+                      },
+                      {
+                        "type": "box",
+                        "layout": "vertical",
+                        "paddingTop": "md",
+                        "paddingBottom": "md",
+                        "contents": [
+                          { "type": "text", "text": "サービス運営の妨害を行った疑いがあるため、サービスの利用が制限されました。禁止規定に関する詳細は、以下のリンクをご確認ください。", "size": "xs", "color": "#555555", "wrap": true }
+                        ]
+                      },
+                      {
+                        "type": "box",
+                        "layout": "vertical",
+                        "paddingTop": "sm",
+                        "paddingBottom": "sm",
+                        "contents": [
+                          {
+                            "type": "button",
+                            "action": { "type": "uri", "label": "LINE禁止規定", "uri": "https://lin.ee/RdKeOW3/gyjp" },
+                            "height": "sm"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "footer": {
+                    "type": "box",
+                    "layout": "horizontal",
+                    "spacing": "md",
+                    "contents": [
+                      {
+                        "type": "box",
+                        "layout": "vertical",
+                        "width": "20px",
+                        "height": "20px",
+                        "contents": [
+                          { "type": "image", "url": "https://obs.line-scdn.net/0hUoMuxuSZCkBwDCOxWCR1F0ZRASJDbhRLUi4acwFbDC8JaU0eHjpAL1INEXEPaU4THm0S", "size": "full" }
+                        ]
+                      },
+                      { "type": "text", "text": "LINE My inquiries", "size": "xs", "color": "#999999", "weight": "bold", "gravity": "center" }
+                    ],
+                    "action": { "type": "uri", "label": "action", "uri": "https://liff.line.me/1653650356-Ll3RXg32" }
+                  },
+                  "styles": { "footer": { "separator": true, "separatorColor": "#F0F0F0" } }
+                }
+            }
+        ]);
+
+        if (result) {
+            // 送信に成功した場合
+            console.log(`[${result.status}] メッセージを送信しました`);
+            liff.closeWindow();
+        } else {
+            // ユーザーが送信をキャンセルした場合
+            console.log("送信がキャンセルされました");
+            btn.disabled = false;
+        }
+    } catch (err) {
+        btn.disabled = false;
+        alert('エラーが発生しました: ' + err.message);
+    }
+}
